@@ -1,0 +1,2355 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>寻找属于你的灵魂气味</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@300;400;500;600&family=Raleway:wght@300;400;500&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <style>
+        :root {
+            --color-bg-primary: #FAF8F5;
+            --color-bg-secondary: #F5F2ED;
+            --color-text-primary: #2C2C2C;
+            --color-text-secondary: #8B8680;
+            --color-accent-gold: #C9A96E;
+            --color-accent-warm: #D4B896;
+            --color-border: rgba(139, 134, 128, 0.15);
+            --color-card: rgba(255, 255, 255, 0.85);
+            --color-card-hover: rgba(255, 255, 255, 0.95);
+            --shadow-card: 0 4px 24px rgba(0, 0, 0, 0.06);
+            --shadow-card-hover: 0 8px 40px rgba(0, 0, 0, 0.12);
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Raleway', sans-serif;
+            background: linear-gradient(135deg, var(--color-bg-primary) 0%, var(--color-bg-secondary) 100%);
+            color: var(--color-text-primary);
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+            position: relative;
+        }
+        
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: 
+                radial-gradient(circle at 20% 30%, rgba(201, 169, 110, 0.04) 0%, transparent 50%),
+                radial-gradient(circle at 80% 70%, rgba(212, 184, 150, 0.03) 0%, transparent 50%);
+            pointer-events: none;
+            z-index: 0;
+        }
+        
+        h1, h2, h3, h4, h5, h6 {
+            font-family: 'Playfair Display', serif;
+            letter-spacing: 0.1em;
+            font-weight: 300;
+        }
+        
+        .page {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+            position: relative;
+            z-index: 1;
+            opacity: 1;
+            transition: opacity 0.5s ease;
+        }
+        
+        .page.page-exit {
+            opacity: 0;
+        }
+        
+        .page.page-enter {
+            opacity: 0;
+        }
+        
+        .hidden {
+            display: none !important;
+        }
+        
+        /* Cover Page */
+        .cover-content {
+            text-align: center;
+            max-width: 900px;
+            position: relative;
+            z-index: 10;
+        }
+        
+        .cover-title {
+            font-size: 4.5rem;
+            font-weight: 500;
+            margin-bottom: 3.5rem;
+            letter-spacing: 0.2em;
+            line-height: 1.2;
+            color: var(--color-text-primary);
+            text-shadow: 
+                1px 1px 2px rgba(201, 169, 110, 0.2),
+                0 0 30px rgba(212, 175, 55, 0.1);
+            font-family: 'Playfair Display', serif;
+            white-space: nowrap;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+        
+        .title-char {
+            display: inline-block;
+            opacity: 0;
+            animation: fadeInChar 1.2s ease-out forwards;
+        }
+        
+        @keyframes fadeInChar {
+            from {
+                opacity: 0;
+                transform: translateY(50px) scale(0.9);
+                filter: blur(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+                filter: blur(0);
+            }
+        }
+        
+        .decorative-top {
+            font-size: 2.5rem;
+            color: var(--color-accent-gold);
+            opacity: 0.5;
+            margin-bottom: 3rem;
+            animation: rotate 40s linear infinite;
+            filter: drop-shadow(0 0 20px rgba(212, 175, 55, 0.3));
+        }
+        
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        
+        .cover-divider {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 1.2rem;
+            margin-bottom: 3.5rem;
+        }
+        
+        .divider-line {
+            width: 100px;
+            height: 1px;
+            background: linear-gradient(to right, transparent, var(--color-accent-gold), transparent);
+            opacity: 0.4;
+            animation: expandLine 2s ease-out 1.5s forwards;
+            transform-origin: center;
+            box-shadow: 0 0 10px rgba(212, 175, 55, 0.3);
+        }
+        
+        @keyframes expandLine {
+            from { width: 0; opacity: 0; }
+            to { width: 100px; opacity: 0.4; }
+        }
+        
+        .divider-dot {
+            width: 5px;
+            height: 5px;
+            border-radius: 50%;
+            background: var(--color-accent-gold);
+            animation: fadeInGlow 1.5s ease-out 1.8s forwards;
+            opacity: 0;
+            box-shadow: 0 0 15px rgba(212, 175, 55, 0.6);
+        }
+        
+        @keyframes fadeInGlow {
+            to { opacity: 0.8; }
+        }
+        
+        .cover-subtitle {
+            font-size: 1.05rem;
+            color: var(--color-text-secondary);
+            font-weight: 300;
+            line-height: 2.2;
+            margin-bottom: 4.5rem;
+            max-width: 650px;
+            margin-left: auto;
+            margin-right: auto;
+            opacity: 0;
+            animation: fadeInUp 1.2s ease-out 2s forwards;
+            letter-spacing: 0.08em;
+        }
+        
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .btn {
+            padding: 1.4rem 4.5rem;
+            border: 1px solid var(--color-border);
+            background: var(--color-card);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            color: var(--color-accent-gold);
+            font-size: 0.75rem;
+            letter-spacing: 0.3em;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+            opacity: 0;
+            animation: fadeInUp 1.2s ease-out 2.3s forwards;
+            font-weight: 400;
+            box-shadow: var(--shadow-card);
+        }
+        
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: radial-gradient(circle, var(--color-accent-gold), transparent);
+            opacity: 0.1;
+            transform: translate(-50%, -50%);
+            transition: width 0.8s, height 0.8s;
+        }
+        
+        .btn:hover::before {
+            width: 400px;
+            height: 400px;
+        }
+        
+        .btn:hover {
+            border-color: var(--color-accent-gold);
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-card-hover);
+            background: var(--color-card-hover);
+        }
+            font-weight: 400;
+            margin-bottom: 2.5rem;
+            letter-spacing: 0.05em;
+            line-height: 1.3;
+        }
+        
+        .title-char {
+            display: inline-block;
+            opacity: 0;
+            animation: fadeInChar 0.8s ease-out forwards;
+        }
+        
+        @keyframes fadeInChar {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+                filter: blur(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+                filter: blur(0);
+            }
+        }
+        
+        .decorative-top {
+            font-size: 3rem;
+            opacity: 0.2;
+            margin-bottom: 2rem;
+            animation: rotate 20s linear infinite;
+        }
+        
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        
+        .cover-divider {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.75rem;
+            margin-bottom: 2.5rem;
+        }
+        
+        .divider-line {
+            width: 60px;
+            height: 1px;
+            background: var(--color-text-secondary);
+            animation: expandLine 1.2s ease-out 1.5s forwards;
+            transform-origin: center;
+        }
+        
+        @keyframes expandLine {
+            from { width: 0; opacity: 0; }
+            to { width: 60px; opacity: 0.2; }
+        }
+        
+        .divider-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--color-text-secondary);
+            animation: fadeIn 0.8s ease-out 1.8s forwards;
+            opacity: 0;
+        }
+        
+        @keyframes fadeIn {
+            to { opacity: 0.3; }
+        }
+        
+        .cover-subtitle {
+            font-size: 1rem;
+            color: var(--color-text-secondary);
+            font-weight: 300;
+            line-height: 1.8;
+            margin-bottom: 3rem;
+            max-width: 700px;
+            margin-left: auto;
+            margin-right: auto;
+            opacity: 0;
+            animation: fadeInUp 0.8s ease-out 2s forwards;
+        }
+        
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .btn {
+            padding: 1.5rem 5rem;
+            border: 1px solid var(--color-text-secondary);
+            background: var(--color-glass-hover);
+            backdrop-filter: blur(10px);
+            color: var(--color-text-secondary);
+            font-size: 0.875rem;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: all 0.7s ease;
+            position: relative;
+            overflow: hidden;
+            opacity: 0;
+            animation: fadeInUp 0.8s ease-out 2.3s forwards;
+        }
+        
+        .btn:hover {
+            border-color: var(--color-text-secondary);
+            transform: scale(1.05);
+            box-shadow: 0 10px 40px var(--color-text-secondary);
+        }
+        
+        .cover-brands {
+            margin-top: 5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 1rem;
+            font-size: 0.75rem;
+            color: var(--color-text-secondary);
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            font-weight: 300;
+            opacity: 0;
+            animation: fadeIn 1s ease-out 2.6s forwards;
+        }
+        
+        .brand-dot {
+            width: 4px;
+            height: 4px;
+            border-radius: 50%;
+            background: var(--color-text-secondary);
+            animation: pulse 2s ease-in-out infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.3); }
+        }
+        
+        .decorative-bottom {
+            margin-top: 3rem;
+            font-size: 1.5rem;
+            color: var(--color-text-secondary);
+            opacity: 0;
+            animation: fadeInPulse 1s ease-out 3s forwards;
+        }
+        
+        @keyframes fadeInPulse {
+            to { opacity: 1; }
+        }
+        
+        .floating-emoji {
+            position: absolute;
+            font-size: 2.5rem;
+            opacity: 0.2;
+            animation: floatEmoji 8s ease-in-out infinite;
+        }
+        
+        @keyframes floatEmoji {
+            0%, 100% {
+                transform: translateY(0) translateX(0) rotate(0deg);
+                opacity: 0.1;
+            }
+            50% {
+                transform: translateY(-30px) translateX(20px) rotate(360deg);
+                opacity: 0.3;
+            }
+        }
+        
+        .gradient-orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(60px);
+            animation: breatheOrb 8s ease-in-out infinite;
+        }
+        
+        @keyframes breatheOrb {
+            0%, 100% {
+                transform: scale(1) translate(0, 0);
+                opacity: 0.3;
+            }
+            50% {
+                transform: scale(1.2) translate(30px, -20px);
+                opacity: 0.5;
+            }
+        }
+        
+        /* Quiz Page */
+        .progress-bar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: var(--color-border);
+            z-index: 1000;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(to right, var(--color-accent-warm), var(--color-accent-gold), var(--color-accent-warm));
+            transition: width 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .progress-shimmer {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(to right, transparent, rgba(255, 255, 255, 0.5), transparent);
+            animation: shimmer 2.5s linear infinite;
+        }
+        
+        @keyframes shimmer {
+            from { transform: translateX(-100%); }
+            to { transform: translateX(200%); }
+        }
+        
+        .question-counter {
+            position: fixed;
+            top: 2.5rem;
+            left: 2.5rem;
+            font-size: 0.7rem;
+            color: var(--color-text-secondary);
+            letter-spacing: 0.25em;
+            text-transform: uppercase;
+            z-index: 100;
+            font-weight: 300;
+        }
+        
+        .back-button {
+            position: fixed;
+            top: 2.5rem;
+            right: 2.5rem;
+            padding: 0.9rem 2.2rem;
+            border: 1px solid var(--color-border);
+            background: var(--color-card);
+            backdrop-filter: blur(20px);
+            color: var(--color-accent-gold);
+            font-size: 0.7rem;
+            letter-spacing: 0.25em;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            z-index: 100;
+            font-weight: 300;
+            box-shadow: var(--shadow-card);
+        }
+        
+        .back-button:hover {
+            border-color: var(--color-accent-gold);
+            background: var(--color-card-hover);
+            transform: translateX(-5px);
+            box-shadow: var(--shadow-card-hover);
+        }
+        
+        .back-button.hidden {
+            display: none;
+        }
+        
+        .quiz-content {
+            max-width: 1000px;
+            width: 100%;
+            opacity: 1;
+            transition: opacity 0.4s ease;
+            margin: 0 auto;
+            text-align: center;
+        }
+                transform: perspective(2000px) rotateY(0deg) rotateX(0deg) translateZ(0px);
+                transform-origin: right bottom;
+                opacity: 1;
+            }
+        }
+        
+        .question-emoji {
+            text-align: center !important;
+            font-size: 10rem !important;
+            margin: 0 auto 4rem auto !important;
+            animation: emojiFloat 3s ease-in-out infinite !important;
+            line-height: 1 !important;
+            display: block !important;
+            width: 100% !important;
+            padding: 2rem 0 !important;
+        }
+        
+        @keyframes emojiFloat {
+            0%, 100% {
+                transform: translateY(0) rotate(0deg) scale(1);
+            }
+            25% {
+                transform: translateY(-20px) rotate(8deg) scale(1.1);
+            }
+            50% {
+                transform: translateY(-30px) rotate(0deg) scale(1.15);
+            }
+            75% {
+                transform: translateY(-20px) rotate(-8deg) scale(1.1);
+            }
+        }
+        
+        .question-text {
+            font-size: 2.5rem;
+            text-align: center;
+            margin-bottom: 3rem;
+            line-height: 1.4;
+            letter-spacing: 0.02em;
+        }
+        
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+        
+        .option {
+            padding: 2rem 2.5rem;
+            border: 1px solid var(--color-border);
+            background: var(--color-card);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            cursor: pointer;
+            transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            text-align: left;
+            box-shadow: var(--shadow-card);
+            border-radius: 2px;
+        }
+        
+        .option::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            height: 100%;
+            width: 3px;
+            background: var(--color-accent-gold);
+            opacity: 0;
+            transition: opacity 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .option:hover::before {
+            opacity: 1;
+        }
+        
+        .option::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(to right, rgba(201, 169, 110, 0.03), transparent);
+            opacity: 0;
+            transition: opacity 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .option:hover::after {
+            opacity: 1;
+        }
+        
+        .option:hover {
+            border-color: var(--color-accent-gold);
+            background: var(--color-card-hover);
+            transform: translateX(8px);
+            box-shadow: var(--shadow-card-hover);
+        }
+        
+        .option-letter {
+            width: 36px;
+            height: 36px;
+            border: 1px solid var(--color-border);
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 1.5rem;
+            font-size: 0.8rem;
+            color: var(--color-text-secondary);
+            transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+            font-weight: 400;
+            background: rgba(255, 255, 255, 0.5);
+        }
+        
+        .option:hover .option-letter {
+            border-color: var(--color-accent-gold);
+            color: var(--color-accent-gold);
+            background: rgba(201, 169, 110, 0.1);
+        }
+        
+        .option-text {
+            font-size: 1.1rem;
+            color: var(--color-text-primary);
+            font-weight: 400;
+            flex: 1;
+            letter-spacing: 0.02em;
+            transition: all 0.5s ease;
+        }
+        
+        .option:hover .option-text {
+            color: var(--color-text-primary);
+        }
+        
+        .option-emoji {
+            font-size: 1.5rem;
+            margin-left: 1rem;
+            transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .option:hover .option-emoji {
+            transform: scale(1.2) rotate(10deg);
+        }
+        
+        /* Loading Page with Spray Animation */
+        .loading-content {
+            text-align: center;
+            position: relative;
+            z-index: 10;
+        }
+        
+        .bottle-container {
+            margin-bottom: 4rem;
+            position: relative;
+        }
+        
+        .bottle {
+            width: 120px;
+            height: 160px;
+            margin: 0 auto;
+            position: relative;
+        }
+        
+        .spray-particle {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            border-radius: 50%;
+            background: rgba(74, 93, 78, 0.4);
+            animation: sprayOut 1.5s ease-out infinite;
+        }
+        
+        @keyframes sprayOut {
+            0% {
+                transform: translate(0, 0) scale(1);
+                opacity: 0.8;
+            }
+            100% {
+                transform: translate(var(--tx), var(--ty)) scale(0.3);
+                opacity: 0;
+            }
+        }
+        
+        .spray-mist {
+            position: absolute;
+            top: 20%;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(74, 93, 78, 0.2), transparent);
+            animation: mistExpand 2s ease-out infinite;
+        }
+        
+        @keyframes mistExpand {
+            0% {
+                transform: translateX(-50%) scale(0.5);
+                opacity: 0.6;
+            }
+            100% {
+                transform: translateX(-50%) scale(2);
+                opacity: 0;
+            }
+        }
+        
+        .loading-title {
+            font-size: 2.5rem;
+            margin-bottom: 2rem;
+            letter-spacing: 0.02em;
+        }
+        
+        .loading-dots {
+            display: flex;
+            justify-content: center;
+            gap: 0.5rem;
+            margin-bottom: 3rem;
+        }
+        
+        .dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--color-text-secondary);
+            animation: dotPulse 1.5s ease-in-out infinite;
+        }
+        
+        .dot:nth-child(2) { animation-delay: 0.2s; }
+        .dot:nth-child(3) { animation-delay: 0.4s; }
+        
+        @keyframes dotPulse {
+            0%, 100% {
+                opacity: 0.3;
+                transform: scale(1);
+            }
+            50% {
+                opacity: 0.7;
+                transform: scale(1.4);
+            }
+        }
+        
+        .loading-subtitle {
+            font-size: 0.875rem;
+            color: var(--color-text-secondary);
+            font-weight: 300;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+        }
+        
+        .smoke {
+            position: absolute;
+            border-radius: 50%;
+            background: var(--color-text-secondary);
+            filter: blur(60px);
+            animation: smokeRise 3s ease-out infinite;
+        }
+        
+        @keyframes smokeRise {
+            0% {
+                transform: translateY(0) scale(1);
+                opacity: 0.3;
+            }
+            50% {
+                opacity: 0.5;
+            }
+            100% {
+                transform: translateY(-80px) scale(1.5);
+                opacity: 0;
+            }
+        }
+        
+        /* Result Page */
+        .result-content {
+            max-width: 1200px;
+            width: 100%;
+        }
+        
+        .result-main {
+            display: grid;
+            grid-template-columns: 1fr 400px;
+            gap: 4rem;
+            align-items: start;
+            margin-bottom: 4rem;
+        }
+        
+        .result-text-section {
+            flex: 1;
+        }
+        
+        .radar-container {
+            width: 400px;
+            height: 400px;
+            position: relative;
+            opacity: 0;
+            animation: fadeInRadar 1s ease-out 0.5s forwards;
+        }
+        
+        @keyframes fadeInRadar {
+            from {
+                opacity: 0;
+                transform: scale(0.9);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+        
+        .radar-title {
+            text-align: center;
+            font-size: 0.75rem;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            color: var(--color-text-secondary);
+            margin-bottom: 1.5rem;
+            font-weight: 300;
+        }
+        
+        .result-bottle {
+            text-align: center;
+            margin-bottom: 4rem;
+            animation: bottleFloat 4s ease-in-out infinite;
+        }
+        
+        @keyframes bottleFloat {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+        
+        .result-header {
+            text-align: center;
+            margin-bottom: 4rem;
+        }
+        
+        .result-label {
+            font-size: 0.75rem;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            color: var(--color-text-secondary);
+            margin-bottom: 1.5rem;
+            font-weight: 300;
+        }
+        
+        .result-name {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+            letter-spacing: 0.03em;
+        }
+        
+        .result-brand {
+            font-size: 1.5rem;
+            color: var(--color-text-secondary);
+            font-weight: 300;
+            letter-spacing: 0.03em;
+        }
+        
+        .result-description {
+            text-align: center;
+            font-size: 1.25rem;
+            color: var(--color-text-secondary);
+            line-height: 1.8;
+            margin-bottom: 3rem;
+            max-width: 800px;
+            margin-left: auto;
+            margin-right: auto;
+            font-weight: 300;
+            letter-spacing: 0.02em;
+            position: relative;
+            padding: 0 2rem;
+        }
+        
+        .result-description::before {
+            content: '"';
+            position: absolute;
+            left: -1rem;
+            top: 0;
+            font-size: 4rem;
+            color: var(--color-text-secondary);
+            font-family: Georgia, serif;
+        }
+        
+        .result-description::after {
+            content: '"';
+            position: absolute;
+            right: -1rem;
+            bottom: 0;
+            font-size: 4rem;
+            color: var(--color-text-secondary);
+            font-family: Georgia, serif;
+        }
+        
+        .poetic-description {
+            text-align: center;
+            font-size: 1.1rem;
+            color: var(--color-text-secondary);
+            line-height: 2;
+            margin-bottom: 5rem;
+            max-width: 900px;
+            margin-left: auto;
+            margin-right: auto;
+            font-weight: 300;
+            letter-spacing: 0.03em;
+            font-style: italic;
+        }
+        
+        .notes-section-title {
+            text-align: center;
+            font-size: 0.875rem;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            color: var(--color-text-secondary);
+            margin-bottom: 3rem;
+            font-weight: 300;
+        }
+        
+        .notes-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 3rem;
+            margin-bottom: 5rem;
+            max-width: 1000px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        
+        .note-section {
+            text-align: center;
+        }
+        
+        .note-icon {
+            width: 80px;
+            height: 80px;
+            border: 1px solid var(--color-text-secondary);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1.5rem;
+            transition: all 0.5s ease;
+        }
+        
+        .note-section:hover .note-icon {
+            border-color: var(--color-text-secondary);
+            transform: scale(1.05);
+        }
+        
+        .note-title {
+            font-size: 0.75rem;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            color: var(--color-text-secondary);
+            margin-bottom: 1rem;
+            font-weight: 300;
+        }
+        
+        .note-list {
+            list-style: none;
+        }
+        
+        .note-list li {
+            color: var(--color-text-secondary);
+            font-weight: 300;
+            margin-bottom: 0.5rem;
+            font-size: 0.875rem;
+            letter-spacing: 0.02em;
+        }
+        
+        .attributes-title {
+            text-align: center;
+            font-size: 0.875rem;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            color: var(--color-text-secondary);
+            margin-bottom: 2rem;
+            font-weight: 300;
+        }
+        
+        .attributes {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 0.75rem;
+            margin-bottom: 5rem;
+            max-width: 900px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        
+        .attribute-tag {
+            padding: 0.5rem 1.25rem;
+            border: 1px solid var(--color-text-secondary);
+            background: var(--color-glass);
+            backdrop-filter: blur(10px);
+            font-size: 0.75rem;
+            color: var(--color-text-secondary);
+            letter-spacing: 0.15em;
+            transition: all 0.5s ease;
+            font-weight: 300;
+        }
+        
+        .attribute-tag:hover {
+            border-color: var(--color-text-secondary);
+            color: var(--color-text-secondary);
+            transform: scale(1.05) translateY(-2px);
+        }
+        
+        .scenes-title {
+            text-align: center;
+            font-size: 0.875rem;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            color: var(--color-text-secondary);
+            margin-bottom: 1.5rem;
+            font-weight: 300;
+        }
+        
+        .scenes {
+            text-align: center;
+            font-size: 0.875rem;
+            color: var(--color-text-secondary);
+            font-weight: 300;
+            margin-bottom: 5rem;
+            letter-spacing: 0.02em;
+        }
+        
+        .result-actions {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 4rem;
+        }
+        
+        .result-footer {
+            text-align: center;
+            font-size: 0.75rem;
+            color: var(--color-text-secondary);
+            letter-spacing: 0.15em;
+            font-weight: 300;
+        }
+        
+        /* 雷达图区域 */
+        .radar-section-title {
+            font-size: 1.5rem;
+            text-align: center;
+            margin: 6rem 0 3rem 0;
+            letter-spacing: 0.1em;
+            font-weight: 300;
+        }
+        
+        .radar-section {
+            display: grid;
+            grid-template-columns: 450px 1fr;
+            gap: 4rem;
+            align-items: start;
+            margin-bottom: 4rem;
+            padding: 3rem;
+            background: linear-gradient(135deg, #E5DFD6 0%, #D9D3CA 100%);
+            border: 1px solid rgba(139, 134, 128, 0.12);
+            border-radius: 24px;
+            box-shadow: 0 2px 20px rgba(0, 0, 0, 0.03);
+        }
+        
+        .radar-chart-wrapper {
+            width: 450px;
+            height: 450px;
+            opacity: 0;
+            animation: fadeInRadar 1s ease-out 0.5s forwards;
+        }
+        
+        @keyframes fadeInRadar {
+            from {
+                opacity: 0;
+                transform: scale(0.9);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+        
+        .radar-analysis {
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+        }
+        
+        .radar-dimension {
+            opacity: 0;
+            animation: fadeInDimension 0.6s ease-out forwards;
+        }
+        
+        .radar-dimension:nth-child(1) { animation-delay: 0.8s; }
+        .radar-dimension:nth-child(2) { animation-delay: 1s; }
+        .radar-dimension:nth-child(3) { animation-delay: 1.2s; }
+        .radar-dimension:nth-child(4) { animation-delay: 1.4s; }
+        .radar-dimension:nth-child(5) { animation-delay: 1.6s; }
+        
+        @keyframes fadeInDimension {
+            from {
+                opacity: 0;
+                transform: translateX(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+        
+        .dimension-name {
+            font-size: 1rem;
+            margin-bottom: 0.5rem;
+            color: #5A5550;
+            font-weight: 500;
+            letter-spacing: 0.05em;
+        }
+        
+        .dimension-desc {
+            font-size: 0.9rem;
+            line-height: 1.8;
+            color: #7A7570;
+            font-weight: 300;
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            /* 标题适配 */
+            .cover-title { 
+                font-size: 2rem; 
+                letter-spacing: 0.1em;
+                white-space: normal;
+                line-height: 1.4;
+            }
+            
+            .cover-subtitle { 
+                font-size: 0.9rem; 
+            }
+            
+            /* 问题页适配 */
+            .question-text { 
+                font-size: 1.5rem; 
+                margin-bottom: 2rem;
+            }
+            
+            #questionEmoji {
+                font-size: 4rem !important;
+                margin-bottom: 1.5rem !important;
+            }
+            
+            .option {
+                padding: 1.2rem 1.5rem;
+                font-size: 1rem;
+            }
+            
+            .back-button {
+                font-size: 0.85rem;
+                padding: 0.6rem 1.2rem;
+            }
+            
+            /* 结果页适配 */
+            .result-name { 
+                font-size: 2rem; 
+            }
+            
+            .result-brand {
+                font-size: 0.9rem;
+            }
+            
+            .result-description,
+            .poetic-description {
+                font-size: 0.95rem;
+                line-height: 1.8;
+            }
+            
+            .notes-grid { 
+                grid-template-columns: 1fr; 
+                gap: 2rem;
+            }
+            
+            /* 雷达图适配 */
+            .radar-section {
+                grid-template-columns: 1fr;
+                gap: 2rem;
+                padding: 2rem 1.5rem;
+            }
+            
+            .radar-chart-wrapper {
+                width: 100%;
+                height: 300px;
+                margin: 0 auto;
+            }
+            
+            .radar-section-title {
+                font-size: 1.2rem;
+                margin: 4rem 0 2rem 0;
+            }
+            
+            .dimension-name {
+                font-size: 0.9rem;
+            }
+            
+            .dimension-desc {
+                font-size: 0.85rem;
+            }
+            
+            /* 按钮适配 */
+            .btn {
+                padding: 1rem 2.5rem;
+                font-size: 1rem;
+            }
+            
+            /* 瓶子适配 */
+            .result-bottle svg {
+                width: 150px;
+                height: 210px;
+            }
+        }
+        
+        /* 强制emoji样式 - 必须在最后 */
+        #questionEmoji {
+            font-size: 5rem !important;
+            text-align: center !important;
+            display: block !important;
+            width: 100% !important;
+            margin: 0 auto 2rem auto !important;
+            padding: 0 !important;
+            animation: emojiFloat 3s ease-in-out infinite !important;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Cover Page -->
+    <div id="coverPage" class="page">
+        <div class="gradient-orb" style="top: 25%; right: 25%; width: 400px; height: 400px; background: radial-gradient(circle, rgba(74, 93, 78, 0.1), transparent);"></div>
+        <div class="gradient-orb" style="bottom: 25%; left: 25%; width: 350px; height: 350px; background: radial-gradient(circle, rgba(184, 134, 11, 0.1), transparent); animation-delay: 1s;"></div>
+        
+        <div class="floating-emoji" style="left: 15%; top: 20%; animation-delay: 0s;">✨</div>
+        <div class="floating-emoji" style="left: 30%; top: 35%; animation-delay: 0.5s;">🌸</div>
+        <div class="floating-emoji" style="right: 20%; top: 25%; animation-delay: 1s;">🍃</div>
+        <div class="floating-emoji" style="right: 35%; top: 50%; animation-delay: 1.5s;">💫</div>
+        <div class="floating-emoji" style="left: 25%; bottom: 30%; animation-delay: 2s;">🌿</div>
+        <div class="floating-emoji" style="right: 25%; bottom: 35%; animation-delay: 2.5s;">🪷</div>
+        
+        <div class="cover-content">
+            <div class="decorative-top">✦</div>
+            <h1 class="cover-title" id="coverTitle"></h1>
+            <div class="cover-divider">
+                <div class="divider-line"></div>
+                <div class="divider-dot"></div>
+                <div class="divider-line"></div>
+            </div>
+            <p class="cover-subtitle">
+                每一种香气都是一段故事的开始<br>
+                让我们通过二十五个问题，为你找到那个独特的嗅觉印记
+            </p>
+            <button class="btn" onclick="startQuiz()">开始探索</button>
+            <div class="cover-brands">
+                <span>Diptyque</span>
+                <span class="brand-dot"></span>
+                <span>L'Artisan</span>
+                <span class="brand-dot"></span>
+                <span>Le Labo</span>
+                <span class="brand-dot"></span>
+                <span>Aesop</span>
+            </div>
+            <div class="decorative-bottom">◇</div>
+        </div>
+    </div>
+
+    <!-- Quiz Page -->
+    <div id="quizPage" class="page hidden">
+        <div class="progress-bar">
+            <div id="progressFill" class="progress-fill" style="width: 0%">
+                <div class="progress-shimmer"></div>
+            </div>
+        </div>
+        <div id="questionCounter" class="question-counter">01 / 25</div>
+        <button id="backButton" class="back-button hidden" onclick="goBack()">← 返回上一题</button>
+        <div class="quiz-content">
+            <div id="questionEmoji" class="question-emoji"></div>
+            <h2 id="questionText" class="question-text"></h2>
+            <div id="optionsContainer" class="options"></div>
+        </div>
+    </div>
+
+    <!-- Loading Page with Spray Animation -->
+    <div id="loadingPage" class="page hidden">
+        <div class="smoke" style="width: 150px; height: 150px; left: 30%; top: 40%; animation-delay: 0s;"></div>
+        <div class="smoke" style="width: 200px; height: 200px; right: 25%; top: 35%; animation-delay: 0.4s;"></div>
+        <div class="smoke" style="width: 180px; height: 180px; left: 35%; bottom: 30%; animation-delay: 0.8s;"></div>
+        <div class="smoke" style="width: 220px; height: 220px; right: 30%; bottom: 35%; animation-delay: 1.2s;"></div>
+        
+        <div class="loading-content">
+            <div class="bottle-container">
+                <svg class="bottle" viewBox="0 0 100 140" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <rect x="35" y="10" width="30" height="20" stroke="var(--color-text-secondary)" stroke-width="0.5"/>
+                    <path d="M 38 30 L 38 45 L 25 50 L 25 125 L 75 125 L 75 50 L 62 45 L 62 30 Z" 
+                          stroke="var(--color-text-secondary)" stroke-width="0.5" fill="none"/>
+                    <rect x="27" y="90" width="46" height="33" fill="var(--color-text-secondary)"/>
+                </svg>
+                
+                <!-- Spray Mist -->
+                <div class="spray-mist"></div>
+                
+                <!-- Spray Particles -->
+                <div id="sprayParticles"></div>
+            </div>
+            <h2 class="loading-title">正在调配你的专属香气</h2>
+            <div class="loading-dots">
+                <div class="dot"></div>
+                <div class="dot"></div>
+                <div class="dot"></div>
+            </div>
+            <p class="loading-subtitle">分析气质维度</p>
+        </div>
+    </div>
+
+    <!-- Result Page -->
+    <div id="resultPage" class="page hidden">
+        <div class="gradient-orb" style="top: 20%; right: 20%; width: 400px; height: 400px; background: radial-gradient(circle, rgba(74, 93, 78, 0.1), transparent);"></div>
+        <div class="gradient-orb" style="bottom: 20%; left: 20%; width: 350px; height: 350px; background: radial-gradient(circle, rgba(184, 134, 11, 0.1), transparent); animation-delay: 1s;"></div>
+        
+        <div class="result-content">
+            <div class="result-bottle">
+                <svg width="200" height="280" viewBox="0 0 200 280" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <rect x="70" y="20" width="60" height="30" stroke="var(--color-text-secondary)" stroke-width="1"/>
+                    <path d="M 75 50 L 75 80 L 50 90 L 50 250 L 150 250 L 150 90 L 125 80 L 125 50 Z" 
+                          stroke="var(--color-text-secondary)" stroke-width="1" fill="none"/>
+                    <rect x="52" y="180" width="96" height="68" fill="var(--color-text-secondary)"/>
+                    <line x1="100" y1="120" x2="100" y2="160" stroke="var(--color-text-secondary)" stroke-width="0.5"/>
+                </svg>
+            </div>
+            
+            <div class="result-header">
+                <p class="result-label">你的香气肖像</p>
+                <h1 id="resultName" class="result-name"></h1>
+                <p id="resultBrand" class="result-brand"></p>
+            </div>
+            
+            <p id="resultDescription" class="result-description"></p>
+            <p id="poeticDescription" class="poetic-description"></p>
+            
+            <h3 class="notes-section-title">香气层次</h3>
+            <div class="notes-grid">
+                <div class="note-section">
+                    <div class="note-icon">
+                        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="var(--color-text-secondary)" stroke-width="1">
+                            <path d="M5 10l7-7m0 0l7 7m-7-7v18"/>
+                        </svg>
+                    </div>
+                    <h4 class="note-title">前调</h4>
+                    <ul id="topNotes" class="note-list"></ul>
+                </div>
+                <div class="note-section">
+                    <div class="note-icon">
+                        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="var(--color-text-secondary)" stroke-width="1">
+                            <path d="M12 3v18m0 0l-7-7m7 7l7-7"/>
+                        </svg>
+                    </div>
+                    <h4 class="note-title">中调</h4>
+                    <ul id="middleNotes" class="note-list"></ul>
+                </div>
+                <div class="note-section">
+                    <div class="note-icon">
+                        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="var(--color-text-secondary)" stroke-width="1">
+                            <path d="M19 14l-7 7m0 0l-7-7m7 7V3"/>
+                        </svg>
+                    </div>
+                    <h4 class="note-title">后调</h4>
+                    <ul id="baseNotes" class="note-list"></ul>
+                </div>
+            </div>
+            
+            <h3 class="attributes-title">气质特征</h3>
+            <div id="attributesContainer" class="attributes"></div>
+            
+            <h3 class="scenes-title">推荐穿着场景</h3>
+            <div id="scenesContainer" class="scenes"></div>
+            
+            <h3 class="radar-section-title">香气维度分析</h3>
+            <div class="radar-section">
+                <div class="radar-chart-wrapper">
+                    <canvas id="radarChart"></canvas>
+                </div>
+                <div class="radar-analysis">
+                    <div class="radar-dimension">
+                        <h4 class="dimension-name">🎭 社交面具</h4>
+                        <p id="socialAnalysis" class="dimension-desc"></p>
+                    </div>
+                    <div class="radar-dimension">
+                        <h4 class="dimension-name">💖 感性底色</h4>
+                        <p id="sensualAnalysis" class="dimension-desc"></p>
+                    </div>
+                    <div class="radar-dimension">
+                        <h4 class="dimension-name">🧠 理性逻辑</h4>
+                        <p id="rationalAnalysis" class="dimension-desc"></p>
+                    </div>
+                    <div class="radar-dimension">
+                        <h4 class="dimension-name">🌙 神秘度</h4>
+                        <p id="mysteriousAnalysis" class="dimension-desc"></p>
+                    </div>
+                    <div class="radar-dimension">
+                        <h4 class="dimension-name">⏱️ 留香深度</h4>
+                        <p id="longevityAnalysis" class="dimension-desc"></p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="result-actions">
+                <button class="btn" onclick="restart()">重新探索</button>
+            </div>
+            <p class="result-footer">建议前往专柜试香 · 感受真实的香气层次</p>
+        </div>
+    </div>
+
+    <script>
+        // Animate cover title
+        window.addEventListener('DOMContentLoaded', () => {
+            const title = "寻找属于你的灵魂气味";
+            const titleEl = document.getElementById('coverTitle');
+            title.split('').forEach((char, index) => {
+                const span = document.createElement('span');
+                span.className = 'title-char';
+                span.textContent = char;
+                span.style.animationDelay = `${0.5 + index * 0.08}s`;
+                titleEl.appendChild(span);
+            });
+            
+            // Create spray particles
+            createSprayParticles();
+        });
+        
+        function createSprayParticles() {
+            const container = document.getElementById('sprayParticles');
+            for (let i = 0; i < 20; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'spray-particle';
+                const angle = (Math.random() * 120 - 60) * Math.PI / 180;
+                const distance = 40 + Math.random() * 60;
+                const tx = Math.cos(angle) * distance;
+                const ty = -Math.abs(Math.sin(angle)) * distance - 20;
+                particle.style.cssText = `
+                    left: 50%;
+                    top: 30%;
+                    --tx: ${tx}px;
+                    --ty: ${ty}px;
+                    animation-delay: ${Math.random() * 1.5}s;
+                `;
+                container.appendChild(particle);
+            }
+        }
+
+        // Questions data with emojis at the end
+        const questions = [
+            {
+                text: "清晨醒来，你希望推开窗看到的是",
+                emoji: "🌅",
+                options: [
+                    { text: "沾满露水的玫瑰园", emoji: "🌹", attrs: { mood: ["浪漫"], season: ["春"], personality: ["热情"] } },
+                    { text: "刚劈好的干燥木柴", emoji: "🪵", attrs: { mood: ["沉静"], season: ["冬"], personality: ["冷淡"] } },
+                    { text: "咸湿的海风与礁石", emoji: "🌊", attrs: { mood: ["深邃"], scene: ["户外"], personality: ["神秘"] } },
+                    { text: "城市天际线的第一缕光", emoji: "🏙️", attrs: { style: ["商务"], scene: ["职场"], personality: ["知性"] } }
+                ]
+            },
+            {
+                text: "你最想触碰的面料是",
+                emoji: "✨",
+                options: [
+                    { text: "冰凉的真丝绸缎", emoji: "🧵", attrs: { texture: ["真丝"], style: ["甜美"], season: ["夏"] } },
+                    { text: "温暖的羊绒围巾", emoji: "🧣", attrs: { texture: ["羊绒"], season: ["冬"], mood: ["沉静"] } },
+                    { text: "粗粝的原色单宁", emoji: "👖", attrs: { texture: ["单宁"], style: ["极简"], personality: ["冷淡"] } },
+                    { text: "透气的亚麻衬衫", emoji: "👔", attrs: { texture: ["亚麻"], season: ["春", "夏"], style: ["极简"] } }
+                ]
+            },
+            {
+                text: "如果要去一座城市生活一年，你会选择",
+                emoji: "🗺️",
+                options: [
+                    { text: "京都的枯山水庭院", emoji: "🏯", attrs: { style: ["极简"], personality: ["知性"], mood: ["沉静"] } },
+                    { text: "巴黎的左岸咖啡馆", emoji: "🗼", attrs: { style: ["复古"], personality: ["热情"], mood: ["浪漫"] } },
+                    { text: "摩洛哥的香料市集", emoji: "🕌", attrs: { personality: ["神秘"], mood: ["活力"], scene: ["户外"] } },
+                    { text: "北欧的极简公寓", emoji: "🏔️", attrs: { style: ["极简"], personality: ["冷淡"], season: ["冬"] } }
+                ]
+            },
+            {
+                text: "你更喜欢的电影类型是",
+                emoji: "🎬",
+                options: [
+                    { text: "安静克制的文艺片", emoji: "🎭", attrs: { personality: ["知性"], mood: ["沉静"], style: ["极简"] } },
+                    { text: "浪漫唯美的爱情片", emoji: "💕", attrs: { personality: ["热情"], mood: ["浪漫"], style: ["复古"] } },
+                    { text: "烧脑悬疑的推理片", emoji: "🔍", attrs: { personality: ["神秘"], mood: ["深邃"] } },
+                    { text: "节奏紧凑的商战片", emoji: "💼", attrs: { style: ["商务"], scene: ["职场"], personality: ["知性"] } }
+                ]
+            },
+            {
+                text: "深夜独处时，你会听",
+                emoji: "🎵",
+                options: [
+                    { text: "舒缓的轻音乐", emoji: "🎹", attrs: { mood: ["沉静", "浪漫"], personality: ["知性"], scene: ["睡眠"] } },
+                    { text: "动感的流行歌曲", emoji: "🎤", attrs: { personality: ["热情"], mood: ["活力"], style: ["复古"] } },
+                    { text: "雨声或海浪声", emoji: "🌊", attrs: { style: ["极简"], personality: ["冷淡"], scene: ["睡眠"] } },
+                    { text: "经典的老歌金曲", emoji: "📻", attrs: { style: ["复古"], personality: ["神秘"], mood: ["深邃"] } }
+                ]
+            },
+            {
+                text: "你衣橱里最多的颜色是",
+                emoji: "👗",
+                options: [
+                    { text: "米白与奶油色", emoji: "🤍", attrs: { style: ["极简"], season: ["春"], mood: ["沉静"] } },
+                    { text: "深炭灰与黑色", emoji: "🖤", attrs: { style: ["商务", "极简"], personality: ["冷淡"], season: ["冬"] } },
+                    { text: "勃艮第红与墨绿", emoji: "🍷", attrs: { style: ["复古"], mood: ["深邃"], season: ["秋"] } },
+                    { text: "粉色与浅蓝", emoji: "🩷", attrs: { style: ["甜美"], mood: ["浪漫"], season: ["春"] } }
+                ]
+            },
+            {
+                text: "周末的理想状态是",
+                emoji: "🌟",
+                options: [
+                    { text: "在美术馆静静观展", emoji: "🖼️", attrs: { personality: ["知性"], mood: ["沉静"] } },
+                    { text: "和朋友在酒吧微醺", emoji: "🍸", attrs: { personality: ["热情"], scene: ["约会"], mood: ["活力"] } },
+                    { text: "独自徒步山林", emoji: "🥾", attrs: { scene: ["户外"], personality: ["冷淡"], mood: ["深邃"] } },
+                    { text: "在家点香薰阅读", emoji: "🕯️", attrs: { scene: ["睡眠"], personality: ["知性"], mood: ["沉静"] } }
+                ]
+            },
+            {
+                text: "你更喜欢的光线是",
+                emoji: "💡",
+                options: [
+                    { text: "清晨的第一缕阳光", emoji: "🌄", attrs: { mood: ["活力"], season: ["春"], personality: ["热情"] } },
+                    { text: "午后透过纱帘的柔光", emoji: "🪟", attrs: { mood: ["浪漫"], style: ["甜美"], scene: ["睡眠"] } },
+                    { text: "黄昏时分的金色余晖", emoji: "🌇", attrs: { mood: ["深邃"], season: ["秋"], personality: ["神秘"] } },
+                    { text: "深夜书桌上的台灯", emoji: "💡", attrs: { personality: ["知性"], scene: ["职场"], mood: ["沉静"] } }
+                ]
+            },
+            {
+                text: "如果要选一种植物放在床头",
+                emoji: "🌿",
+                options: [
+                    { text: "一枝白色晚香玉", emoji: "🤍", attrs: { style: ["甜美"], mood: ["浪漫"], scene: ["睡眠"] } },
+                    { text: "一束干燥的尤加利", emoji: "🌾", attrs: { style: ["极简"], season: ["冬"], mood: ["沉静"] } },
+                    { text: "一盆野生迷迭香", emoji: "🌿", attrs: { scene: ["户外"], season: ["春"], mood: ["活力"] } },
+                    { text: "一支深色的康乃馨", emoji: "🥀", attrs: { style: ["复古"], personality: ["神秘"], mood: ["深邃"] } }
+                ]
+            },
+            {
+                text: "你的手机壁纸更可能是",
+                emoji: "📱",
+                options: [
+                    { text: "极简的几何线条", emoji: "⬜", attrs: { style: ["极简"], personality: ["冷淡"], mood: ["沉静"] } },
+                    { text: "文艺复兴时期的油画", emoji: "🎨", attrs: { style: ["复古"], personality: ["知性"], mood: ["深邃"] } },
+                    { text: "日落时的海平面", emoji: "🌅", attrs: { scene: ["户外"], mood: ["浪漫"], season: ["夏"] } },
+                    { text: "城市建筑的黑白摄影", emoji: "🏢", attrs: { style: ["商务"], personality: ["冷淡"], scene: ["职场"] } }
+                ]
+            },
+            {
+                text: "你更愿意在什么场合被记住",
+                emoji: "✨",
+                options: [
+                    { text: "重要的商务会议", emoji: "💼", attrs: { style: ["商务"], scene: ["职场"], personality: ["知性"] } },
+                    { text: "浪漫的烛光晚餐", emoji: "🕯️", attrs: { scene: ["约会"], mood: ["浪漫"], personality: ["热情"] } },
+                    { text: "安静的私人聚会", emoji: "🍷", attrs: { personality: ["冷淡"], mood: ["沉静"], scene: ["睡眠"] } },
+                    { text: "户外的音乐节", emoji: "🎪", attrs: { scene: ["户外"], mood: ["活力"], personality: ["热情"] } }
+                ]
+            },
+            {
+                text: "你的香水应该让人联想到",
+                emoji: "💭",
+                options: [
+                    { text: "刚洗过的高级床单", emoji: "🛏️", attrs: { style: ["极简"], texture: ["真丝"], scene: ["睡眠"] } },
+                    { text: "古董店里的皮革沙发", emoji: "🛋️", attrs: { style: ["复古"], texture: ["单宁"], mood: ["深邃"] } },
+                    { text: "雨后的森林小径", emoji: "🌲", attrs: { scene: ["户外"], season: ["春"], mood: ["沉静"] } },
+                    { text: "五星酒店的大堂", emoji: "🏨", attrs: { style: ["商务"], scene: ["职场"], personality: ["知性"] } }
+                ]
+            },
+            {
+                text: "你更喜欢的饮品是",
+                emoji: "☕",
+                options: [
+                    { text: "手冲单品咖啡", emoji: "☕", attrs: { style: ["极简"], personality: ["知性"], scene: ["职场"] } },
+                    { text: "加了肉桂的热红茶", emoji: "🫖", attrs: { style: ["复古"], season: ["冬"], mood: ["浪漫"] } },
+                    { text: "冰镇的金汤力", emoji: "🍸", attrs: { season: ["夏"], mood: ["活力"], scene: ["约会"] } },
+                    { text: "纯净的矿泉水", emoji: "💧", attrs: { style: ["极简"], personality: ["冷淡"], mood: ["沉静"] } }
+                ]
+            },
+            {
+                text: "如果要纹一个纹身，你会选",
+                emoji: "✒️",
+                options: [
+                    { text: "一条细线", emoji: "➖", attrs: { style: ["极简"], personality: ["冷淡"], mood: ["沉静"] } },
+                    { text: "一朵玫瑰", emoji: "🌹", attrs: { style: ["复古"], mood: ["浪漫"], personality: ["热情"] } },
+                    { text: "一句拉丁文", emoji: "📜", attrs: { personality: ["知性"], mood: ["深邃"], style: ["商务"] } },
+                    { text: "不会纹身", emoji: "🚫", attrs: { style: ["商务"], personality: ["知性"], scene: ["职场"] } }
+                ]
+            },
+            {
+                text: "你的理想假期是",
+                emoji: "✈️",
+                options: [
+                    { text: "冰岛的极光与温泉", emoji: "🌌", attrs: { scene: ["户外"], season: ["冬"], mood: ["深邃"] } },
+                    { text: "托斯卡纳的葡萄庄园", emoji: "🍇", attrs: { style: ["复古"], mood: ["浪漫"], season: ["秋"] } },
+                    { text: "京都的禅意寺庙", emoji: "⛩️", attrs: { style: ["极简"], personality: ["知性"], mood: ["沉静"] } },
+                    { text: "马尔代夫的水上别墅", emoji: "🏝️", attrs: { style: ["甜美"], scene: ["约会"], season: ["夏"] } }
+                ]
+            },
+            {
+                text: "你更容易被什么气味吸引",
+                emoji: "👃",
+                options: [
+                    { text: "刚出炉的面包", emoji: "🥖", attrs: { mood: ["浪漫"], personality: ["热情"], style: ["甜美"] } },
+                    { text: "雨后的泥土", emoji: "🌧️", attrs: { scene: ["户外"], mood: ["沉静"], season: ["春"] } },
+                    { text: "图书馆的旧书", emoji: "📖", attrs: { personality: ["知性"], mood: ["深邃"], style: ["复古"] } },
+                    { text: "新买的皮具", emoji: "👜", attrs: { style: ["商务"], texture: ["单宁"], scene: ["职场"] } }
+                ]
+            },
+            {
+                text: "你的包里一定会有",
+                emoji: "👜",
+                options: [
+                    { text: "一本正在读的书", emoji: "📕", attrs: { personality: ["知性"], mood: ["沉静"], style: ["极简"] } },
+                    { text: "一支口红", emoji: "💄", attrs: { style: ["甜美"], scene: ["约会"], personality: ["热情"] } },
+                    { text: "一副墨镜", emoji: "🕶️", attrs: { style: ["商务"], personality: ["冷淡"], scene: ["职场"] } },
+                    { text: "一个香薰小样", emoji: "🧴", attrs: { personality: ["神秘"], mood: ["浪漫"], scene: ["睡眠"] } }
+                ]
+            },
+            {
+                text: "你更喜欢的建筑风格是",
+                emoji: "🏛️",
+                options: [
+                    { text: "包豪斯的极简线条", emoji: "⬜", attrs: { style: ["极简"], personality: ["冷淡"], mood: ["沉静"] } },
+                    { text: "哥特式的尖顶教堂", emoji: "⛪", attrs: { style: ["复古"], personality: ["神秘"], mood: ["深邃"] } },
+                    { text: "现代主义的玻璃幕墙", emoji: "🏢", attrs: { style: ["商务"], scene: ["职场"], personality: ["知性"] } },
+                    { text: "地中海的白色小屋", emoji: "🏠", attrs: { style: ["甜美"], season: ["夏"], mood: ["浪漫"] } }
+                ]
+            },
+            {
+                text: "你的床品会选择",
+                emoji: "🛏️",
+                options: [
+                    { text: "纯白的埃及棉", emoji: "🤍", attrs: { style: ["极简"], texture: ["真丝"], scene: ["睡眠"] } },
+                    { text: "深色的天鹅绒", emoji: "🖤", attrs: { style: ["复古"], season: ["冬"], mood: ["深邃"] } },
+                    { text: "条纹的亚麻布", emoji: "🟫", attrs: { texture: ["亚麻"], style: ["极简"], season: ["夏"] } },
+                    { text: "印花的真丝", emoji: "🌸", attrs: { texture: ["真丝"], style: ["甜美"], mood: ["浪漫"] } }
+                ]
+            },
+            {
+                text: "你更愿意收到的礼物是",
+                emoji: "🎁",
+                options: [
+                    { text: "一幅抽象画", emoji: "🖼️", attrs: { personality: ["知性"], style: ["极简"], mood: ["深邃"] } },
+                    { text: "一束鲜花", emoji: "💐", attrs: { style: ["甜美"], mood: ["浪漫"], personality: ["热情"] } },
+                    { text: "一本限量版书籍", emoji: "📚", attrs: { personality: ["知性"], style: ["复古"], mood: ["沉静"] } },
+                    { text: "一件设计师单品", emoji: "👔", attrs: { style: ["商务"], scene: ["职场"], personality: ["冷淡"] } }
+                ]
+            },
+            {
+                text: "你的社交媒体风格是",
+                emoji: "📸",
+                options: [
+                    { text: "极简的留白构图", emoji: "⬜", attrs: { style: ["极简"], personality: ["冷淡"], mood: ["沉静"] } },
+                    { text: "复古的胶片质感", emoji: "📷", attrs: { style: ["复古"], mood: ["浪漫"], personality: ["神秘"] } },
+                    { text: "专业的行业分享", emoji: "💼", attrs: { style: ["商务"], scene: ["职场"], personality: ["知性"] } },
+                    { text: "生活化的日常记录", emoji: "☀️", attrs: { personality: ["热情"], mood: ["活力"], style: ["甜美"] } }
+                ]
+            },
+            {
+                text: "你更喜欢的季节是",
+                emoji: "🍂",
+                options: [
+                    { text: "万物复苏的春天", emoji: "🌸", attrs: { season: ["春"], mood: ["活力"], personality: ["热情"] } },
+                    { text: "慵懒炎热的夏天", emoji: "☀️", attrs: { season: ["夏"], scene: ["户外"], mood: ["浪漫"] } },
+                    { text: "金黄萧瑟的秋天", emoji: "🍂", attrs: { season: ["秋"], mood: ["深邃"], personality: ["知性"] } },
+                    { text: "安静寒冷的冬天", emoji: "❄️", attrs: { season: ["冬"], mood: ["沉静"], personality: ["冷淡"] } }
+                ]
+            },
+            {
+                text: "你的理想工作环境是",
+                emoji: "💻",
+                options: [
+                    { text: "落地窗的摩天大楼", emoji: "🏙️", attrs: { style: ["商务"], scene: ["职场"], personality: ["知性"] } },
+                    { text: "充满绿植的工作室", emoji: "🪴", attrs: { scene: ["户外"], mood: ["活力"], style: ["极简"] } },
+                    { text: "安静的家庭书房", emoji: "📚", attrs: { scene: ["睡眠"], mood: ["沉静"], personality: ["知性"] } },
+                    { text: "热闹的咖啡馆角落", emoji: "☕", attrs: { personality: ["热情"], mood: ["活力"], scene: ["约会"] } }
+                ]
+            },
+            {
+                text: "你更容易被什么样的人吸引",
+                emoji: "💫",
+                options: [
+                    { text: "冷静理性的思考者", emoji: "🧠", attrs: { personality: ["知性", "冷淡"], style: ["商务"], mood: ["沉静"] } },
+                    { text: "热情洋溢的艺术家", emoji: "🎨", attrs: { personality: ["热情"], mood: ["活力", "浪漫"], style: ["复古"] } },
+                    { text: "神秘低调的观察者", emoji: "👁️", attrs: { personality: ["神秘", "冷淡"], mood: ["深邃"], style: ["极简"] } },
+                    { text: "温柔体贴的陪伴者", emoji: "💝", attrs: { personality: ["热情"], mood: ["浪漫"], style: ["甜美"] } }
+                ]
+            },
+            {
+                text: "如果用一个词形容你的气质",
+                emoji: "✨",
+                options: [
+                    { text: "克制", emoji: "🤍", attrs: { personality: ["冷淡"], style: ["极简"], mood: ["沉静"] } },
+                    { text: "浪漫", emoji: "💕", attrs: { mood: ["浪漫"], personality: ["热情"], style: ["甜美"] } },
+                    { text: "深邃", emoji: "🌌", attrs: { mood: ["深邃"], personality: ["神秘", "知性"], style: ["复古"] } },
+                    { text: "优雅", emoji: "👑", attrs: { style: ["商务"], personality: ["知性"], scene: ["职场"] } }
+                ]
+            }
+        ];
+
+        // Perfume database with poetic descriptions
+        const perfumes = [
+            // Le Labo (3款)
+            {
+                id: "santal33",
+                name: "Santal 33",
+                brand: "Le Labo",
+                description: "一款充满矛盾美学的木质香调，将冷峻与温暖、疏离与亲密完美融合",
+                poetry: "前调是冷峻的烟熏小豆蔻，像你初见时疏离的社交面具；中调纸莎草的墨香，是你理性博学的精神内核；终了，皮革与雪松在体温中沉淀，那是你灵魂底色里，永不妥协且荒凉的自由。",
+                notes: {
+                    top: ["小豆蔻", "紫罗兰", "鸢尾"],
+                    middle: ["纸莎草", "琥珀", "雪松"],
+                    base: ["檀香木", "皮革", "麝香"]
+                },
+                attributes: ["中性", "木质", "烟熏", "皮革", "温暖", "性感"],
+                scenes: "深夜酒吧 · 艺术展览 · 独立书店 · 秋日漫步",
+                match: { personality: ["知性", "冷淡"], style: ["极简", "商务"], mood: ["深邃"], season: ["秋", "冬"] },
+                radar: {
+                    social: 30,      // 社交面具 - 冷淡疏离
+                    sensual: 60,     // 感性底色 - 温暖性感
+                    rational: 85,    // 理性逻辑 - 知性博学
+                    mysterious: 90,  // 神秘度 - 矛盾美学
+                    longevity: 95    // 留香深度 - 木质基调持久
+                }
+            },
+            {
+                id: "rose31",
+                name: "Rose 31",
+                brand: "Le Labo",
+                description: "颠覆传统的玫瑰香调，将花香与辛辣、木质完美融合",
+                poetry: "这不是花园里娇弱的玫瑰，而是荆棘丛中的野生之花。孜然与小豆蔻的辛辣是你的锋芒，玫瑰的柔美是你隐藏的温柔，雪松与麝香的底调，是你骨子里不可撼动的坚韧。",
+                notes: {
+                    top: ["孜然", "小豆蔻"],
+                    middle: ["玫瑰", "雪松"],
+                    base: ["琥珀", "麝香", "香根草"]
+                },
+                attributes: ["辛辣", "花香", "木质", "中性", "独特", "性感"],
+                scenes: "重要约会 · 艺术开幕 · 深夜派对 · 冬日晚宴",
+                match: { personality: ["神秘", "热情"], style: ["复古"], mood: ["浪漫"], season: ["冬"] }
+            },
+            {
+                id: "another13",
+                name: "Another 13",
+                brand: "Le Labo",
+                description: "极简主义的化学实验，麝香与木质的纯粹表达",
+                poetry: "这是一场关于留白的艺术。Ambroxan的清冷如你的疏离，麝香的温暖是你偶尔流露的柔软，茉莉的隐约，是你不愿示人的浪漫。你是一个谜，而这香气，是唯一的线索。",
+                notes: {
+                    top: ["Ambroxan"],
+                    middle: ["茉莉", "麝香"],
+                    base: ["木质", "琥珀"]
+                },
+                attributes: ["极简", "麝香", "清冷", "中性", "现代", "神秘"],
+                scenes: "任何场合 · 日常通勤 · 商务会议 · 私人时光",
+                match: { personality: ["冷淡"], style: ["极简"], mood: ["沉静"], season: ["春", "夏", "秋", "冬"] }
+            },
+            
+            // Diptyque (3款)
+            {
+                id: "philosykos",
+                name: "Philosykos",
+                brand: "Diptyque",
+                description: "地中海无花果树下的夏日记忆，绿叶、木质与果香的完美平衡",
+                poetry: "清晨的无花果叶，带着露水的青涩与苦涩，是你未经世故的纯粹；正午的果实在阳光下成熟，甜美中藏着倔强；黄昏时分，树干的木质气息缓缓升起，那是时光在你身上留下的从容印记。",
+                notes: {
+                    top: ["无花果叶", "绿叶"],
+                    middle: ["无花果", "椰子"],
+                    base: ["无花果木", "雪松"]
+                },
+                attributes: ["清新", "绿叶", "果香", "木质", "中性", "自然"],
+                scenes: "周末早午餐 · 海边度假 · 瑜伽课后 · 春日野餐",
+                match: { personality: ["热情"], style: ["极简"], mood: ["活力"], season: ["春", "夏"], scene: ["户外"] }
+            },
+            {
+                id: "tam_dao",
+                name: "Tam Dao",
+                brand: "Diptyque",
+                description: "越南檀香木的东方禅意，温暖而宁静的木质香调",
+                poetry: "如同寺庙里袅袅升起的檀香，是你内心深处的宁静道场。柏木的清冷是你的自律，檀香的温暖是你的慈悲，麝香的绵长，是你修行路上不动声色的坚持。",
+                notes: {
+                    top: ["玫瑰", "柏木"],
+                    middle: ["檀香木", "雪松"],
+                    base: ["麝香", "琥珀"]
+                },
+                attributes: ["木质", "温暖", "东方", "禅意", "柔和", "舒适"],
+                scenes: "冥想瑜伽 · 茶室品茗 · 阅读时光 · 秋冬日常",
+                match: { personality: ["知性"], style: ["极简"], mood: ["沉静"], season: ["秋", "冬"], scene: ["睡眠"] }
+            },
+            {
+                id: "do_son",
+                name: "Do Son",
+                brand: "Diptyque",
+                description: "越南晚香玉的纯粹演绎，奶油般柔软的白花香调",
+                poetry: "如同月光下盛开的晚香玉，纯白而热烈。花香的甜美是你的天真，奶油的柔软是你的温柔，麝香的绵长，是你爱意的余韵。你是夏夜里最温柔的梦。",
+                notes: {
+                    top: ["粉红胡椒", "橙花"],
+                    middle: ["晚香玉"],
+                    base: ["麝香", "琥珀"]
+                },
+                attributes: ["花香", "奶油", "甜美", "柔美", "温柔", "浪漫"],
+                scenes: "浪漫约会 · 夏日晚宴 · 婚礼派对 · 度假时光",
+                match: { personality: ["热情"], style: ["甜美"], mood: ["浪漫"], season: ["夏"], scene: ["约会"] }
+            },
+            
+            // Aesop (3款)
+            {
+                id: "marrakech",
+                name: "Marrakech",
+                brand: "Aesop",
+                description: "摩洛哥香料市集的异域风情，辛辣温暖的东方香调",
+                poetry: "如同马拉喀什的日落，热烈而神秘。小豆蔻的辛辣是你的个性，雪松的干燥是你的独立，广藿香的深沉，是你灵魂里的异域风情。你是一场永不结束的旅行。",
+                notes: {
+                    top: ["小豆蔻", "橙花"],
+                    middle: ["雪松", "茉莉"],
+                    base: ["广藿香", "檀香", "香草"]
+                },
+                attributes: ["辛辣", "木质", "东方", "温暖", "异域", "个性"],
+                scenes: "艺术展览 · 独立音乐会 · 秋日漫步 · 创意工作",
+                match: { personality: ["神秘"], style: ["复古"], mood: ["深邃"], season: ["秋"], scene: ["户外"] }
+            },
+            {
+                id: "hwyl",
+                name: "Hwyl",
+                brand: "Aesop",
+                description: "威尔士森林的烟熏木质，深沉而冥想的香调",
+                poetry: "如同雨后的森林，神秘而深邃。烟熏的冷冽是你的疏离，雪松的挺拔是你的坚韧，香根草的泥土气息，是你与自然的连接。你是森林里的隐者。",
+                notes: {
+                    top: ["粉红胡椒", "依兰"],
+                    middle: ["雪松", "香根草"],
+                    base: ["烟熏", "麝香", "琥珀"]
+                },
+                attributes: ["烟熏", "木质", "深沉", "冥想", "中性", "神秘"],
+                scenes: "独处时光 · 冥想瑜伽 · 秋冬日常 · 户外徒步",
+                match: { personality: ["冷淡"], style: ["极简"], mood: ["深邃"], season: ["冬"], scene: ["户外"] }
+            },
+            {
+                id: "tacit",
+                name: "Tacit",
+                brand: "Aesop",
+                description: "罗勒与香根草的绿色清新，自然而纯净",
+                poetry: "如同清晨的草地，清新而宁静。罗勒的绿意是你的纯净，香根草的泥土气息是你的本质，雪松的木质，是你内心的坚定。你是自然的孩子。",
+                notes: {
+                    top: ["罗勒", "柚子"],
+                    middle: ["香根草", "雪松"],
+                    base: ["麝香", "琥珀"]
+                },
+                attributes: ["绿叶", "清新", "自然", "纯净", "中性", "简约"],
+                scenes: "日常通勤 · 瑜伽课后 · 户外活动 · 四季皆宜",
+                match: { personality: ["冷淡"], style: ["极简"], mood: ["沉静"], season: ["春"], scene: ["户外"] }
+            },
+            
+            // L'Artisan Parfumeur (3款)
+            {
+                id: "passage_enfer",
+                name: "Passage d'Enfer",
+                brand: "L'Artisan Parfumeur",
+                description: "地狱之门，乳香与白花的神秘香调",
+                poetry: "如同通往未知的门，神秘而诱人。乳香的神圣是你的灵魂，百合的纯净是你的本质，雪松的挺拔，是你内心的坚定。你是神秘的守门人。",
+                notes: {
+                    top: ["乳香", "百合"],
+                    middle: ["白花", "鸢尾"],
+                    base: ["雪松", "麝香"]
+                },
+                attributes: ["神秘", "乳香", "白花", "纯净", "中性", "深邃"],
+                scenes: "艺术展览 · 独处时光 · 冥想瑜伽 · 特殊场合",
+                match: { personality: ["神秘", "知性"], style: ["极简"], mood: ["深邃"], season: ["秋"], scene: ["睡眠"] }
+            },
+            {
+                id: "tea_for_two",
+                name: "Tea for Two",
+                brand: "L'Artisan Parfumeur",
+                description: "英式下午茶，温暖甜美的茶香美食调",
+                poetry: "如同英式下午茶的温暖，甜美而舒适。红茶的醇厚是你的温柔，姜饼的甜美是你的活力，香草的温暖，是你给予的拥抱。你是午后的阳光。",
+                notes: {
+                    top: ["佛手柑", "香料"],
+                    middle: ["红茶", "姜饼"],
+                    base: ["香草", "蜂蜜", "麝香"]
+                },
+                attributes: ["茶香", "甜美", "温暖", "舒适", "美食", "治愈"],
+                scenes: "下午茶 · 居家时光 · 冬日日常 · 温暖时刻",
+                match: { personality: ["热情"], style: ["甜美"], mood: ["浪漫"], season: ["冬"], texture: ["羊绒"] }
+            },
+            {
+                id: "premier_figuier",
+                name: "Premier Figuier",
+                brand: "L'Artisan Parfumeur",
+                description: "第一棵无花果树，清新自然的绿叶果香",
+                poetry: "如同地中海的无花果树，清新而自然。无花果叶的青涩是你的纯真，果实的甜美是你的温柔，木质的温暖，是你内心的坚定。你是夏日里的无花果。",
+                notes: {
+                    top: ["无花果叶", "杏仁"],
+                    middle: ["无花果", "椰子"],
+                    base: ["无花果木", "麝香"]
+                },
+                attributes: ["清新", "绿叶", "果香", "自然", "中性", "夏日"],
+                scenes: "夏日出游 · 海边度假 · 日常通勤 · 清新时刻",
+                match: { personality: ["热情"], style: ["极简"], mood: ["活力"], season: ["夏"], scene: ["户外"] }
+            }
+        ];
+        let currentQuestion = 0;
+        let answerHistory = []; // 记录答案历史
+        let userAttributes = {
+            personality: {},
+            style: {},
+            mood: {},
+            season: {},
+            scene: {},
+            texture: {}
+        };
+
+        function startQuiz() {
+            const coverPage = document.getElementById('coverPage');
+            const quizPage = document.getElementById('quizPage');
+            
+            // 淡出封面页
+            coverPage.classList.add('page-exit');
+            
+            setTimeout(() => {
+                coverPage.classList.add('hidden');
+                coverPage.classList.remove('page-exit');
+                
+                quizPage.classList.remove('hidden');
+                quizPage.classList.add('page-enter');
+                
+                // 触发重排
+                quizPage.offsetHeight;
+                
+                // 淡入问题页
+                setTimeout(() => {
+                    quizPage.classList.remove('page-enter');
+                }, 50);
+                
+                showQuestion();
+            }, 500);
+        }
+
+        function showQuestion() {
+            const question = questions[currentQuestion];
+            document.getElementById('questionEmoji').textContent = question.emoji;
+            document.getElementById('questionText').textContent = question.text;
+            document.getElementById('questionCounter').textContent = 
+                `${String(currentQuestion + 1).padStart(2, '0')} / ${questions.length}`;
+            
+            const progress = ((currentQuestion) / questions.length) * 100;
+            document.getElementById('progressFill').style.width = progress + '%';
+            
+            // 显示或隐藏返回按钮
+            const backButton = document.getElementById('backButton');
+            if (currentQuestion > 0) {
+                backButton.classList.remove('hidden');
+            } else {
+                backButton.classList.add('hidden');
+            }
+            
+            const container = document.getElementById('optionsContainer');
+            container.innerHTML = '';
+            
+            question.options.forEach((option, index) => {
+                const optionEl = document.createElement('div');
+                optionEl.className = 'option';
+                optionEl.innerHTML = `
+                    <span class="option-letter">${String.fromCharCode(65 + index)}</span>
+                    <span class="option-text">${option.text} ${option.emoji}</span>
+                `;
+                optionEl.onclick = () => selectOption(option);
+                container.appendChild(optionEl);
+            });
+        }
+
+        function selectOption(option) {
+            // 保存当前答案到历史
+            answerHistory.push(option);
+            
+            // Record attributes
+            Object.keys(option.attrs).forEach(category => {
+                option.attrs[category].forEach(attr => {
+                    userAttributes[category][attr] = (userAttributes[category][attr] || 0) + 1;
+                });
+            });
+            
+            currentQuestion++;
+            
+            // 淡出当前问题
+            const quizContent = document.querySelector('.quiz-content');
+            quizContent.style.opacity = '0';
+            
+            setTimeout(() => {
+                if (currentQuestion < questions.length) {
+                    showQuestion();
+                    // 淡入新问题
+                    setTimeout(() => {
+                        quizContent.style.opacity = '1';
+                    }, 50);
+                } else {
+                    showLoading();
+                }
+            }, 400);
+        }
+        
+        function goBack() {
+            if (currentQuestion > 0) {
+                currentQuestion--;
+                
+                // 获取上一题的答案
+                const lastAnswer = answerHistory.pop();
+                
+                // 减去上一题的属性分数
+                if (lastAnswer) {
+                    Object.keys(lastAnswer.attrs).forEach(category => {
+                        lastAnswer.attrs[category].forEach(attr => {
+                            if (userAttributes[category][attr]) {
+                                userAttributes[category][attr]--;
+                                if (userAttributes[category][attr] === 0) {
+                                    delete userAttributes[category][attr];
+                                }
+                            }
+                        });
+                    });
+                }
+                
+                // 淡出当前问题
+                const quizContent = document.querySelector('.quiz-content');
+                quizContent.style.opacity = '0';
+                
+                setTimeout(() => {
+                    showQuestion();
+                    // 淡入上一题
+                    setTimeout(() => {
+                        quizContent.style.opacity = '1';
+                    }, 50);
+                }, 400);
+            }
+        }
+
+        function showLoading() {
+            document.getElementById('quizPage').classList.add('hidden');
+            document.getElementById('loadingPage').classList.remove('hidden');
+            
+            setTimeout(() => {
+                calculateResult();
+            }, 3000);
+        }
+
+        function calculateResult() {
+            let matches = [];
+            
+            perfumes.forEach(perfume => {
+                let score = 0;
+                let categoryMatches = {};
+                
+                // 计算每个类别的匹配度
+                Object.keys(perfume.match).forEach(category => {
+                    let categoryScore = 0;
+                    perfume.match[category].forEach(attr => {
+                        const attrScore = userAttributes[category][attr] || 0;
+                        if (attrScore > 0) {
+                            categoryScore += attrScore;
+                        }
+                    });
+                    if (categoryScore > 0) {
+                        categoryMatches[category] = categoryScore;
+                    }
+                });
+                
+                // 计算总分：每个匹配的类别得分相加
+                Object.values(categoryMatches).forEach(catScore => {
+                    score += catScore;
+                });
+                
+                // 匹配的类别越多，额外加分（鼓励多维度匹配）
+                const matchedCategories = Object.keys(categoryMatches).length;
+                score += matchedCategories * 2;
+                
+                // 添加较大的随机因素（30%的分数波动）
+                const randomFactor = score * 0.3 * Math.random();
+                score += randomFactor;
+                
+                matches.push({ perfume, score, matchedCategories });
+            });
+            
+            // 按分数排序
+            matches.sort((a, b) => b.score - a.score);
+            
+            // 从前3名中随机选择一个（增加多样性）
+            const topMatches = matches.slice(0, Math.min(3, matches.length));
+            const randomIndex = Math.floor(Math.random() * topMatches.length);
+            const bestMatch = topMatches[randomIndex].perfume;
+            
+            showResult(bestMatch);
+        }
+
+        function showResult(perfume) {
+            document.getElementById('loadingPage').classList.add('hidden');
+            document.getElementById('resultPage').classList.remove('hidden');
+            
+            document.getElementById('resultName').textContent = perfume.name;
+            document.getElementById('resultBrand').textContent = perfume.brand;
+            document.getElementById('resultDescription').textContent = perfume.description;
+            document.getElementById('poeticDescription').textContent = perfume.poetry;
+            
+            const topNotes = document.getElementById('topNotes');
+            topNotes.innerHTML = '';
+            perfume.notes.top.forEach(note => {
+                const li = document.createElement('li');
+                li.textContent = note;
+                topNotes.appendChild(li);
+            });
+            
+            const middleNotes = document.getElementById('middleNotes');
+            middleNotes.innerHTML = '';
+            perfume.notes.middle.forEach(note => {
+                const li = document.createElement('li');
+                li.textContent = note;
+                middleNotes.appendChild(li);
+            });
+            
+            const baseNotes = document.getElementById('baseNotes');
+            baseNotes.innerHTML = '';
+            perfume.notes.base.forEach(note => {
+                const li = document.createElement('li');
+                li.textContent = note;
+                baseNotes.appendChild(li);
+            });
+            
+            const attributesContainer = document.getElementById('attributesContainer');
+            attributesContainer.innerHTML = '';
+            perfume.attributes.forEach(attr => {
+                const tag = document.createElement('div');
+                tag.className = 'attribute-tag';
+                tag.textContent = attr;
+                attributesContainer.appendChild(tag);
+            });
+            
+            document.getElementById('scenesContainer').textContent = perfume.scenes;
+            
+            // 生成雷达图
+            createRadarChart(perfume);
+        }
+        
+        function createRadarChart(perfume) {
+            // 默认雷达图数据（如果香水没有radar属性）
+            const radarData = perfume.radar || getDefaultRadarData(perfume);
+            
+            const ctx = document.getElementById('radarChart').getContext('2d');
+            
+            // 销毁旧图表
+            if (window.perfumeRadarChart) {
+                window.perfumeRadarChart.destroy();
+            }
+            
+            window.perfumeRadarChart = new Chart(ctx, {
+                type: 'radar',
+                data: {
+                    labels: ['社交面具', '感性底色', '理性逻辑', '神秘度', '留香深度'],
+                    datasets: [{
+                        data: [
+                            radarData.social,
+                            radarData.sensual,
+                            radarData.rational,
+                            radarData.mysterious,
+                            radarData.longevity
+                        ],
+                        backgroundColor: 'rgba(142, 115, 91, 0.2)',
+                        borderColor: '#8E735B',
+                        borderWidth: 2,
+                        pointBackgroundColor: '#8E735B',
+                        pointBorderColor: '#fff',
+                        pointHoverBackgroundColor: '#fff',
+                        pointHoverBorderColor: '#8E735B',
+                        pointRadius: 4,
+                        pointHoverRadius: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        tooltip: {
+                            enabled: false
+                        }
+                    },
+                    scales: {
+                        r: {
+                            min: 0,
+                            max: 100,
+                            beginAtZero: true,
+                            ticks: {
+                                display: false,
+                                stepSize: 20
+                            },
+                            grid: {
+                                color: 'rgba(139, 134, 128, 0.15)',
+                                lineWidth: 1
+                            },
+                            angleLines: {
+                                color: 'rgba(139, 134, 128, 0.15)',
+                                lineWidth: 1
+                            },
+                            pointLabels: {
+                                font: {
+                                    size: 13,
+                                    family: 'Raleway'
+                                },
+                                color: '#8B8680'
+                            }
+                        }
+                    }
+                }
+            });
+            
+            // 生成维度分析文案
+            generateDimensionAnalysis(radarData);
+        }
+        
+        function generateDimensionAnalysis(data) {
+            // 社交面具分析
+            let socialText = '';
+            if (data.social < 40) {
+                socialText = '低调内敛，不喜张扬。这款香水适合独处或小圈子社交，散发着"生人勿近"的冷淡气质。';
+            } else if (data.social < 70) {
+                socialText = '适度社交，进退自如。既能在人群中保持存在感，又不会过分抢眼，恰到好处的社交距离感。';
+            } else {
+                socialText = '外向热情，自带光环。这款香水会让你成为人群焦点，散发着温暖亲和的社交魅力。';
+            }
+            document.getElementById('socialAnalysis').textContent = socialText;
+            
+            // 感性底色分析
+            let sensualText = '';
+            if (data.sensual < 40) {
+                sensualText = '克制冷静，情感内敛。香气偏向理性与节制，不轻易流露情绪，保持着优雅的距离感。';
+            } else if (data.sensual < 70) {
+                sensualText = '温柔细腻，情感丰富。在理性与感性之间找到平衡，既有温度又不失分寸。';
+            } else {
+                sensualText = '热烈浪漫，情感充沛。香气饱满温暖，充满感染力，容易触动人心最柔软的部分。';
+            }
+            document.getElementById('sensualAnalysis').textContent = sensualText;
+            
+            // 理性逻辑分析
+            let rationalText = '';
+            if (data.rational < 40) {
+                rationalText = '感性主导，随心而行。香气更注重情绪表达而非逻辑结构，自由而不拘束。';
+            } else if (data.rational < 70) {
+                rationalText = '理性与感性并存。香气结构清晰但不刻板，既有逻辑美感又保留情感温度。';
+            } else {
+                rationalText = '高度理性，结构严谨。香气层次分明，逻辑清晰，展现出知性与克制的美学。';
+            }
+            document.getElementById('rationalAnalysis').textContent = rationalText;
+            
+            // 神秘度分析
+            let mysteriousText = '';
+            if (data.mysterious < 40) {
+                mysteriousText = '坦诚直白，一目了然。香气表达直接，没有过多隐藏，让人感到亲切易懂。';
+            } else if (data.mysterious < 70) {
+                mysteriousText = '若隐若现，耐人寻味。香气有层次感，需要时间去发现和理解，保持着适度的神秘感。';
+            } else {
+                mysteriousText = '深不可测，充满谜团。香气复杂多变，每次闻都有新发现，像一个永远读不透的谜。';
+            }
+            document.getElementById('mysteriousAnalysis').textContent = mysteriousText;
+            
+            // 留香深度分析
+            let longevityText = '';
+            if (data.longevity < 40) {
+                longevityText = '轻盈短暂，转瞬即逝。适合日常通勤，不会过分持久，给人清新自在的感觉。';
+            } else if (data.longevity < 70) {
+                longevityText = '持久适中，恰到好处。留香时间适中，既能陪伴你度过一天，又不会过分浓烈。';
+            } else {
+                longevityText = '深沉持久，余韵悠长。基调深厚，留香时间长，会在你身上留下深刻的印记。';
+            }
+            document.getElementById('longevityAnalysis').textContent = longevityText;
+        }
+        
+        function getDefaultRadarData(perfume) {
+            // 根据香水属性动态生成雷达图数据
+            const data = {
+                social: 50,
+                sensual: 50,
+                rational: 50,
+                mysterious: 50,
+                longevity: 50
+            };
+            
+            // 根据personality调整
+            if (perfume.match.personality.includes('冷淡')) {
+                data.social -= 20;
+                data.rational += 20;
+            }
+            if (perfume.match.personality.includes('热情')) {
+                data.social += 20;
+                data.sensual += 20;
+            }
+            if (perfume.match.personality.includes('知性')) {
+                data.rational += 25;
+            }
+            if (perfume.match.personality.includes('神秘')) {
+                data.mysterious += 30;
+            }
+            
+            // 根据attributes调整
+            if (perfume.attributes.includes('木质') || perfume.attributes.includes('皮革')) {
+                data.longevity += 20;
+            }
+            if (perfume.attributes.includes('花香') || perfume.attributes.includes('甜美')) {
+                data.sensual += 15;
+            }
+            if (perfume.attributes.includes('极简') || perfume.attributes.includes('清新')) {
+                data.rational += 15;
+            }
+            
+            return data;
+        }
+
+        function restart() {
+            currentQuestion = 0;
+            answerHistory = []; // 重置答案历史
+            userAttributes = {
+                personality: {},
+                style: {},
+                mood: {},
+                season: {},
+                scene: {},
+                texture: {}
+            };
+            document.getElementById('resultPage').classList.add('hidden');
+            document.getElementById('coverPage').classList.remove('hidden');
+        }
+    </script>
+</body>
+</html>
